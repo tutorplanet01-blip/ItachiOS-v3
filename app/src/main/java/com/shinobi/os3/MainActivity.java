@@ -244,15 +244,15 @@ itachiSpeak("I heard you: " + raw + ". My Sharingan is still learning that scrol
 }
 private boolean trySolveMath(String cmd) {
 try {
-String cleaned = cmd.replaceAll("[^0-9+\-/.]", " ").trim();
-String[] parts = cleaned.split("\s+");
+String cleaned = cmd.replaceAll("[^0-9+\\-*/.]", " ").trim();
+String[] parts = cleaned.split("\\s+");
 if (parts.length == 3) {
 double a = Double.parseDouble(parts[0]);
 double b = Double.parseDouble(parts[2]);
 double ans = 0;
 if (parts[1].equals("+")) ans = a + b;
 else if (parts[1].equals("-")) ans = a - b;
-else if (parts[1].equals("")) ans = a * b;
+else if (parts[1].equals("*")) ans = a * b;
 else if (parts[1].equals("/") && b != 0) ans = a / b;
 else return false;
 String out = (ans == (long) ans) ? String.valueOf((long) ans) : String.valueOf(ans);
