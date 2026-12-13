@@ -286,7 +286,7 @@ PackageManager pm = getPackageManager();
 Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
 mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
 allApps = pm.queryIntentActivities(mainIntent, 0);
-Collections.sort(allApps, new Comparator() {
+Collections.sort(allApps, new Comparator<ResolveInfo>() {
 @Override public int compare(ResolveInfo a, ResolveInfo b) {
 return a.loadLabel(getPackageManager()).toString()
 .compareToIgnoreCase(b.loadLabel(getPackageManager()).toString());
