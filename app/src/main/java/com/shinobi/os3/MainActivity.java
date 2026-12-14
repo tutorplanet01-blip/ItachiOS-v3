@@ -229,39 +229,38 @@ public class MainActivity extends Activity {
             toggleWifiWithGate();
         } else if (cmd.contains("blue")) {
             toggleBluetoothWithGate();
-Use code with caution.
-} else if (cmd.startsWith("open ")) {
-String target = cmd.replaceFirst("open ", "").trim();
-PackageManager pm = getPackageManager();
-for (ResolveInfo info : allApps) {
-String label = info.loadLabel(pm).toString();
-if (label.toLowerCase().contains(target)) {
-itachiSpeak("Opening " + label + ", as you wish.");
-Intent launch = pm.getLaunchIntentForPackage(info.activityInfo.packageName);
-if (launch != null) startActivity(launch);
-return;
-}
-}
-itachiSpeak("I searched the scrolls, but could not find " + target + ".");
-} else if (cmd.contains("app") || cmd.contains("drawer")) {
-itachiSpeak("Opening your shinobi scrolls.");
-openAllAppsDrawer();
-} else if (cmd.contains("set")) {
-itachiSpeak("Opening the Itachi system hub.");
-openItachiSettings();
-} else if (cmd.contains("who are you") || cmd.contains("itachi")) {
-itachiSpeak("I am Itachi Uchiha of the Leaf. Even in darkness, I protect this system.");
-} else if (cmd.contains("time")) {
-String now = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-itachiSpeak("The current time is " + now + ".");
-} else if (cmd.contains("ram") || cmd.contains("status")) {
-updateDeviceStats();
-itachiSpeak(tvSystemStatus.getText().toString());
-} else if (trySolveMath(cmd)) {
-// handled
-} else {
-itachiSpeak("I heard you: " + raw + ". Try battery, timer, note, clean, or storage.");
-}
+        } else if (cmd.startsWith("open ")) {
+            String target = cmd.replaceFirst("open ", "").trim();
+            PackageManager pm = getPackageManager();
+            for (ResolveInfo info : allApps) {
+                String label = info.loadLabel(pm).toString();
+                if (label.toLowerCase().contains(target)) {
+                    itachiSpeak("Opening " + label + ", as you wish.");
+                    Intent launch = pm.getLaunchIntentForPackage(info.activityInfo.packageName);
+                    if (launch != null) startActivity(launch);
+                    return;
+                }
+            }
+            itachiSpeak("I searched the scrolls, but could not find " + target + ".");
+        } else if (cmd.contains("app") || cmd.contains("drawer")) {
+            itachiSpeak("Opening your shinobi scrolls.");
+            openAllAppsDrawer();
+        } else if (cmd.contains("set")) {
+            itachiSpeak("Opening the Itachi system hub.");
+            openItachiSettings();
+        } else if (cmd.contains("who are you") || cmd.contains("itachi")) {
+            itachiSpeak("I am Itachi Uchiha of the Leaf. Even in darkness, I protect this system.");
+        } else if (cmd.contains("time")) {
+            String now = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+            itachiSpeak("The current time is " + now + ".");
+        } else if (cmd.contains("ram") || cmd.contains("status")) {
+            updateDeviceStats();
+            itachiSpeak(tvSystemStatus.getText().toString());
+        } else if (trySolveMath(cmd)) {
+            // handled
+        } else {
+            itachiSpeak("I heard you: " + raw + ". Try battery, timer, note, clean, or storage.");
+        }
 }
 private void checkBatteryStatus() {
 IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
@@ -348,15 +347,24 @@ itachiSpeak("Internal storage has " + formatted + " gigabytes free on Android " 
 }
 private boolean trySolveMath(String cmd) {
 try {
-String cleaned = cmd.replaceAll("[^0-9+\-/.]", " ").trim();
-String[] parts = cleaned.split("\s+");
+String normalized = cmd.toLowerCase(Locale.US)
+.replace("multiplied by", "*")
+.replace("divided by", "/")
+.replace("plus", "+")
+.replace("minus", "-")
+.replace("times", "*")
+.replace("multiply", "*")
+.replace("divide", "/")
+.replace(" x ", " * ");
+String cleaned = normalized.replaceAll("[^0-9+*/.\\-]", " ").replaceAll("\\s+", " ").trim();
+String[] parts = cleaned.split("\\s+");
 if (parts.length == 3) {
 double a = Double.parseDouble(parts[0]);
 double b = Double.parseDouble(parts[2]);
 double ans = 0;
 if (parts[1].equals("+")) ans = a + b;
 else if (parts[1].equals("-")) ans = a - b;
-else if (parts[1].equals("")) ans = a * b;
+else if (parts[1].equals("*") || parts[1].equals("x")) ans = a * b;
 else if (parts[1].equals("/") && b != 0) ans = a / b;
 else return false;
 String out = (ans == (long) ans) ? String.valueOf((long) ans) : String.valueOf(ans);
@@ -390,7 +398,7 @@ PackageManager pm = getPackageManager();
 Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
 mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
 allApps = pm.queryIntentActivities(mainIntent, 0);
-Collections.sort(allApps, new Comparator() {
+Collections.sort(allApps, new Comparator<ResolveInfo>() {
 @Override public int compare(ResolveInfo a, ResolveInfo b) {
 return a.loadLabel(getPackageManager()).toString()
 .compareToIgnoreCase(b.loadLabel(getPackageManager()).toString());
